@@ -7,23 +7,38 @@ export class Appraiser {
     this.tohoGemData = [];
   }
 
+  async _fetchJsonWithRetry(url) {
+    let lastError = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch(`${url}?v=${Date.now()}-${attempt}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
+      } catch (error) {
+        lastError = error;
+        await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+      }
+    }
+    throw lastError;
+  }
+
   async loadGemData() {
     try {
-      const response = await fetch('gem.json');
-      this.gemData = await response.json();
+      this.gemData = await this._fetchJsonWithRetry('gem.json');
     } catch (error) {
       console.error('宝石データの読み込みに失敗しました:', error);
-      this.gemData = { "mineId1": [], "mineId2": [] }; 
+      this.gemData = { "mineId1": [], "mineId2": [] };
+      this.gemDataLoadFailed = true;
     }
   }
 
   async loadTohoGemData() {
     try {
-      const response = await fetch('toho_gem.json');
-      this.tohoGemData = await response.json();
+      this.tohoGemData = await this._fetchJsonWithRetry('toho_gem.json');
     } catch (error) {
       console.error('東方の宝石データの読み込みに失敗しました:', error);
       this.tohoGemData = [];
+      this.tohoGemDataLoadFailed = true;
     }
   }
 
