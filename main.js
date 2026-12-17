@@ -26,7 +26,11 @@ async function startApp() {
     state.tohoZukanData[gem.id] = { discovered: false, maxPurity: 0, bestCarat: 0, bestClarity: '-', ref: gem };
   });
   
-  loadSaveData(); 
+  loadSaveData();
+
+  if (appraiser.gemDataLoadFailed || appraiser.tohoGemDataLoadFailed) {
+    showCustomAlert('⚠️ 宝石データの読み込みに失敗しました。<br>図録データは保護されています。通信環境を確認して、ページを再読み込みしてください。', true);
+  }
   
   checkMineUpgradeQuest();
   

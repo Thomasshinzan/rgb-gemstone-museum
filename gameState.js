@@ -185,9 +185,13 @@ export function saveData() {
   localStorage.setItem('rgbMiner_tohoLabInventory', JSON.stringify(state.tohoLabInventory));
 
   const tohoZukanToSave = {};
+  // Guard: if gem data failed to load, tohoZukanData is empty; never wipe the saved catalog.
+  let storedToho = {};
+  try { storedToho = JSON.parse(localStorage.getItem('rgbMiner_tohoZukan') || '{}'); } catch {}
+  for (const key in storedToho) tohoZukanToSave[key] = storedToho[key];
   for (const key in state.tohoZukanData) {
     tohoZukanToSave[key] = {
-      discovered: state.tohoZukanData[key].discovered,
+      discovered: state.tohoZukanData[key].discovered || !!(storedToho[key] && storedToho[key].discovered),
       maxPurity: state.tohoZukanData[key].maxPurity,
       bestCarat: state.tohoZukanData[key].bestCarat,
       bestClarity: state.tohoZukanData[key].bestClarity
@@ -209,9 +213,12 @@ export function saveData() {
   localStorage.setItem('rgbMiner_labInventory', JSON.stringify(state.labInventory));
   
   const zukanToSave = {};
+  let storedZukan = {};
+  try { storedZukan = JSON.parse(localStorage.getItem('rgbMiner_zukan') || '{}'); } catch {}
+  for (const key in storedZukan) zukanToSave[key] = storedZukan[key];
   for (const key in state.zukanData) {
     zukanToSave[key] = {
-      discovered: state.zukanData[key].discovered,
+      discovered: state.zukanData[key].discovered || !!(storedZukan[key] && storedZukan[key].discovered),
       maxPurity: state.zukanData[key].maxPurity,
       bestCarat: state.zukanData[key].bestCarat,
       bestClarity: state.zukanData[key].bestClarity
