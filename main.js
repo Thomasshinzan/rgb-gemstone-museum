@@ -13,6 +13,9 @@ let previousScreen = null;
 
 // --- アプリの初期化 ---
 async function startApp() {
+  // Block interaction until gem data + save are loaded (prevents empty-catalog state)
+  document.body.style.pointerEvents = 'none';
+  try {
   await appraiser.loadGemData();
   
   for (const mineKey in appraiser.gemData) {
@@ -47,6 +50,9 @@ async function startApp() {
     }
   }, 1000);
   renderMissions();
+  } finally {
+    document.body.style.pointerEvents = '';
+  }
 }
 
 // --- イベントリスナー設定 ---
